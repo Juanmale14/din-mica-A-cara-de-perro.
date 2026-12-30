@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Chart.js for statistics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js DataLabels for percentage labels -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
     <!-- SheetJS for Excel export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- html2pdf for PDF export -->
@@ -567,6 +569,16 @@
             border-color: var(--accent-red);
         }
 
+        .input-copy-group {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .input-copy-group .form-control {
+            flex: 1;
+        }
+
         .code-block {
             background: #0f172a;
             color: #f8fafc;
@@ -606,7 +618,7 @@
         }
 
         .chart-wrapper {
-            max-width: 400px;
+            max-width: 440px;
             margin: 0 auto 20px auto;
         }
 
@@ -952,12 +964,232 @@
             transform: scale(1.25);
         }
 
+        /* Off-screen / Export PDF Report Pastel Styling */
+        #pdf-report-render-host {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 1050px;
+            background: #fffafc;
+            z-index: -1;
+        }
+
+        .pdf-report-wrapper {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #334155;
+            background: #fffafc;
+        }
+
+        .pdf-page {
+            width: 1050px;
+            min-height: 710px;
+            padding: 36px 42px;
+            box-sizing: border-box;
+            background: #fffafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .pdf-page-break {
+            page-break-before: always;
+            break-before: page;
+        }
+
+        .pdf-cover {
+            background: linear-gradient(145deg, #ffe4e6 0%, #fff1f2 45%, #ecfdf5 100%);
+            border: 3px solid #fecdd3;
+            border-radius: 24px;
+            padding: 54px 48px;
+            min-height: 690px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .pdf-cover-badge {
+            display: inline-block;
+            background: #ffffff;
+            color: #9f1239;
+            border: 1.5px solid #fecdd3;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            margin: 0 auto 22px auto;
+        }
+
+        .pdf-cover-icon {
+            width: 96px;
+            height: 96px;
+            border-radius: 28px;
+            background: #fda4af;
+            color: #881337;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 24px auto;
+            box-shadow: 0 12px 24px rgba(225, 29, 72, 0.14);
+        }
+
+        .pdf-cover h1 {
+            font-family: 'Fredoka', cursive;
+            font-size: 2.8rem;
+            color: #881337;
+            margin-bottom: 12px;
+        }
+
+        .pdf-cover p.subtitle {
+            font-size: 1.25rem;
+            color: #475569;
+            max-width: 720px;
+            margin: 0 auto 36px auto;
+            line-height: 1.5;
+        }
+
+        .pdf-kpi-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 10px 0 28px 0;
+        }
+
+        .pdf-kpi-card {
+            border-radius: 18px;
+            padding: 20px;
+            border: 2px solid transparent;
+        }
+
+        .pdf-kpi-card.total { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+        .pdf-kpi-card.pro { background: #d1fae5; border-color: #a7f3d0; color: #065f46; }
+        .pdf-kpi-card.con { background: #ffe4e6; border-color: #fecdd3; color: #9f1239; }
+
+        .pdf-kpi-value {
+            font-family: 'Fredoka', cursive;
+            font-size: 2.3rem;
+            line-height: 1.1;
+        }
+
+        .pdf-kpi-label {
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .pdf-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 22px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            border: 2px solid #fecdd3;
+            background: #ffe4e6;
+        }
+
+        .pdf-section-header.pro {
+            background: #d1fae5;
+            border-color: #a7f3d0;
+        }
+
+        .pdf-section-header.con {
+            background: #ffe4e6;
+            border-color: #fecdd3;
+        }
+
+        .pdf-section-header.chart {
+            background: #ede9fe;
+            border-color: #ddd6fe;
+        }
+
+        .pdf-section-header h2 {
+            font-family: 'Fredoka', cursive;
+            font-size: 1.6rem;
+            color: #1e293b;
+        }
+
+        .pdf-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .pdf-note-card {
+            border-radius: 14px;
+            padding: 14px 16px;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            break-inside: avoid;
+        }
+
+        .pdf-note-card.pro {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .pdf-note-card.con {
+            background: #fff1f2;
+            border-color: #fecdd3;
+        }
+
+        .pdf-note-text {
+            font-size: 0.96rem;
+            color: #1e293b;
+            line-height: 1.45;
+            margin-bottom: 8px;
+            white-space: pre-line;
+        }
+
+        .pdf-note-meta {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .pdf-chart-box {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 28px;
+        }
+
+        .pdf-chart-summary {
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .pdf-summary-item {
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-weight: 700;
+        }
+
+        .pdf-page-footer {
+            margin-top: 24px;
+            padding-top: 12px;
+            border-top: 1.5px dashed #fecdd3;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
         @media (max-width: 768px) {
             header { flex-direction: column; align-items: flex-start; }
             .tabs-nav { width: 100%; justify-content: stretch; }
             .tab-btn { flex: 1; justify-content: center; }
             .board-grid { grid-template-columns: 1fr; }
             .board-controls { flex-direction: column; align-items: stretch; }
+            .input-copy-group { flex-direction: column; }
         }
     </style>
 </head>
@@ -1144,7 +1376,7 @@
                                     <div class="admin-card-icon" style="background: #fee2e2; color: #b91c1c;"><i class="fa-solid fa-file-pdf"></i></div>
                                     <h3>Exportar a PDF</h3>
                                 </div>
-                                <p>Genera un documento PDF formateado con el resumen de la pizarra y gráficos.</p>
+                                <p>Genera un informe PDF en tonos pasteles con portada, gráfico de porcentajes y secciones separadas.</p>
                             </div>
                             <button class="btn btn-pdf" onclick="exportToPDF()">
                                 <i class="fa-solid fa-file-export"></i> Descargar PDF
@@ -1159,7 +1391,7 @@
                         </h3>
                         
                         <div class="form-group">
-                            <label for="gas-url-input">URL de la Web App de Apps Script:</label>
+                            <label for="gas-url-input">URL de la Web App de Apps Script (forzada en código):</label>
                             <input type="text" id="gas-url-input" class="form-control" placeholder="https://script.google.com/macros/s/AKfycbx.../exec">
                         </div>
 
@@ -1215,8 +1447,13 @@
                             <h4 style="margin-bottom: 12px; color: #1e293b;">Personalizar Enlaces de la Administración:</h4>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
                                 <div class="form-group">
-                                    <label for="input-form-url">Enlace al Formulario de Google:</label>
-                                    <input type="text" id="input-form-url" class="form-control" value="https://docs.google.com/forms/d/e/1FAIpQLSdlvw54HvDEr8iMaNLZ2KxqX5sx9cGsDRYd7jczc9Lp4gsTzA/viewform?usp=header">
+                                    <label for="input-form-url">Formulario de Encuesta (enlace para compartir):</label>
+                                    <div class="input-copy-group">
+                                        <input type="text" id="input-form-url" class="form-control" value="https://docs.google.com/forms/d/e/1FAIpQLSdlvw54HvDEr8iMaNLZ2KxqX5sx9cGsDRYd7jczc9Lp4gsTzA/viewform?usp=header">
+                                        <button type="button" class="btn btn-outline" onclick="copyFormUrl()" title="Copiar enlace del formulario">
+                                            <i class="fa-solid fa-copy"></i> Copiar
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <label for="input-db-url">Enlace a la Base de Datos (Google Sheet):</label>
@@ -1348,7 +1585,7 @@
                 <h2 style="color: var(--dark-red); font-family: 'Fredoka', cursive; font-size: 2.2rem; margin-bottom: 10px;">
                     <i class="fa-solid fa-chart-pie"></i> Balance General de Reflexiones
                 </h2>
-                <div style="width: 100%; max-width: 520px; height: 380px; margin: 20px auto 0 auto;">
+                <div style="width: 100%; max-width: 560px; height: 400px; margin: 20px auto 0 auto;">
                     <canvas id="projBalanceChart"></canvas>
                 </div>
             </div>
@@ -1365,6 +1602,9 @@
         </div>
     </div>
 
+    <!-- Off-screen host for multi-page pastel PDF report -->
+    <div id="pdf-report-render-host"></div>
+
     <!-- Notification Toast Element -->
     <div id="toast" class="toast">
         <i id="toast-icon" class="fa-solid fa-circle-info"></i>
@@ -1372,15 +1612,19 @@
     </div>
 
     <script>
+        // Register ChartDataLabels plugin if available
+        if (typeof ChartDataLabels !== 'undefined') {
+            Chart.register(ChartDataLabels);
+        }
+
         // EMPTY INITIAL DATA STATE
         const demoData = [];
 
         // ===================================================================================
-        // 📌 ¡AQUÍ SE GRABA A FUEGO LA CONEXIÓN CON TU HOJA DE CÁLCULO DE GOOGLE!
-        // Reemplaza el texto entre comillas con la URL de tu Web App de Apps Script:
-        // Ejemplo: let gasWebUrl = "https://script.google.com/macros/s/AKfycbxq1mGOkEapbFtB2ehflAbLt3Suy4WGkCCzDqrqpvwJQHPs0U9zJMRL1UZg5sOc-Uq_/exec";
+        // 📌 CONEXIÓN FORZADA A FUEGO CON TU WEB APP DE APPS SCRIPT
         // ===================================================================================
-        let gasWebUrl = "AQUÍ_TU_URL_DE_APPS_SCRIPT";
+        const FORCED_GAS_URL = "https://script.google.com/macros/s/AKfycbxq1mGOkEapbFtB2ehflAbLt3Suy4WGkCCzDqrqpvwJQHPs0U9zJMRL1UZg5sOc-Uq_/exec";
+        let gasWebUrl = FORCED_GAS_URL;
 
         // Global State Variables
         let currentReflections = [...demoData];
@@ -1392,15 +1636,10 @@
         let likedCards = new Set();
 
         window.addEventListener('DOMContentLoaded', () => {
-            // Carga la URL de almacenamiento local si existe, o usa la grabada a fuego
-            const savedGas = localStorage.getItem('gas_url_dog');
-            if (savedGas) {
-                gasWebUrl = savedGas;
-            }
-            
-            if (gasWebUrl && gasWebUrl !== "AQUÍ_TU_URL_DE_APPS_SCRIPT") {
-                document.getElementById('gas-url-input').value = gasWebUrl;
-            }
+            // Forzar siempre la URL de Apps Script definida en el código
+            gasWebUrl = FORCED_GAS_URL;
+            localStorage.setItem('gas_url_dog', FORCED_GAS_URL);
+            document.getElementById('gas-url-input').value = FORCED_GAS_URL;
 
             const savedForm = localStorage.getItem('form_url_dog');
             if (savedForm) {
@@ -1416,12 +1655,8 @@
             document.getElementById('input-db-url').value = dbUrl;
             document.getElementById('btn-db-link').href = dbUrl;
 
-            // Inicia sincronización automática si la URL está configurada
-            if (gasWebUrl && gasWebUrl !== "AQUÍ_TU_URL_DE_APPS_SCRIPT") {
-                fetchDataFromSheet();
-            } else {
-                renderBoard(currentReflections);
-            }
+            // Inicia sincronización automática forzada
+            fetchDataFromSheet();
         });
 
         function openInstructionsModal() {
@@ -1535,6 +1770,51 @@
             }
         }
 
+        function buildChartConfig(proCount, conCount, fontSize = 14) {
+            const total = proCount + conCount;
+            return {
+                type: 'doughnut',
+                data: {
+                    labels: ['Aspectos Positivos', 'Aspectos Negativos'],
+                    datasets: [{
+                        data: [proCount, conCount],
+                        backgroundColor: ['#6ee7b7', '#fda4af'],
+                        hoverBackgroundColor: ['#10b981', '#f43f5e'],
+                        borderWidth: 3,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Plus Jakarta Sans', size: fontSize, weight: '700' },
+                                color: '#1e293b',
+                                padding: 16
+                            }
+                        },
+                        datalabels: {
+                            color: '#0f172a',
+                            font: {
+                                family: 'Plus Jakarta Sans',
+                                weight: '800',
+                                size: fontSize + 1
+                            },
+                            formatter: (value) => {
+                                if (!total || value === 0) return '0%';
+                                const pct = ((value / total) * 100).toFixed(1).replace('.', ',');
+                                return `${pct}%\n(${value})`;
+                            }
+                        }
+                    }
+                }
+            };
+        }
+
         function renderProjChart() {
             let proCount = 0;
             let conCount = 0;
@@ -1551,28 +1831,7 @@
                 projChartInstance.destroy();
             }
 
-            projChartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Aspectos Positivos', 'Aspectos Negativos'],
-                    datasets: [{
-                        data: [proCount, conCount],
-                        backgroundColor: ['#10b981', '#f43f5e'],
-                        borderWidth: 4,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { font: { family: 'Plus Jakarta Sans', size: 16, weight: '700' } }
-                        }
-                    }
-                }
-            });
+            projChartInstance = new Chart(ctx, buildChartConfig(proCount, conCount, 15));
         }
 
         function switchTab(tabName) {
@@ -1589,16 +1848,13 @@
         }
 
         async function fetchDataFromSheet() {
-            if (!gasWebUrl || gasWebUrl === "AQUÍ_TU_URL_DE_APPS_SCRIPT") {
-                updateSyncStatus('demo', 'Esperando conexión Apps Script');
-                renderBoard(currentReflections);
-                return;
-            }
-
+            gasWebUrl = FORCED_GAS_URL;
             updateSyncStatus('syncing', 'Sincronizando...');
 
             try {
-                const response = await fetch(gasWebUrl);
+                const separator = gasWebUrl.includes('?') ? '&' : '?';
+                const fetchUrl = `${gasWebUrl}${separator}_ts=${Date.now()}`;
+                const response = await fetch(fetchUrl, { cache: 'no-store' });
                 if (!response.ok) throw new Error('Error al conectar con Apps Script');
                 
                 const data = await response.json();
@@ -1614,7 +1870,7 @@
             } catch (err) {
                 console.error('Fetch error:', err);
                 updateSyncStatus('demo', 'Error de conexión');
-                showToast('No se pudo conectar a Google Sheet. Verifica la URL de Apps Script.', 'fa-exclamation-triangle');
+                showToast('No se pudo conectar a Google Sheet. Verifica permisos de Apps Script.', 'fa-exclamation-triangle');
                 renderBoard(currentReflections);
             }
         }
@@ -1644,14 +1900,12 @@
             data.forEach((item, idx) => {
                 const timeStr = item.timestamp ? item.timestamp : 'Hace un momento';
 
-                // Column 2: Positive aspects
                 if (item.positivo && item.positivo.trim() !== '') {
                     proCount++;
                     const card = createCard(item.positivo, timeStr, `pro-${idx}`, 'pro');
                     listPositivos.appendChild(card);
                 }
 
-                // Column 3: Negative aspects
                 if (item.negativo && item.negativo.trim() !== '') {
                     conCount++;
                     const card = createCard(item.negativo, timeStr, `con-${idx}`, 'con');
@@ -1765,36 +2019,26 @@
                 chartInstance.destroy();
             }
 
-            chartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Aspectos Positivos', 'Aspectos Negativos'],
-                    datasets: [{
-                        data: [proCount, conCount],
-                        backgroundColor: ['#10b981', '#f43f5e'],
-                        borderWidth: 3,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { font: { family: 'Plus Jakarta Sans', size: 12 } }
-                        }
-                    }
-                }
-            });
+            const wrapper = ctx.parentElement;
+            if (wrapper) {
+                wrapper.style.height = '320px';
+            }
+
+            chartInstance = new Chart(ctx, buildChartConfig(proCount, conCount, 13));
         }
 
         function saveGasUrl() {
-            const val = document.getElementById('gas-url-input').value.trim();
-            gasWebUrl = val;
-            localStorage.setItem('gas_url_dog', val);
-            showToast('URL de Apps Script guardada', 'fa-save');
+            gasWebUrl = FORCED_GAS_URL;
+            document.getElementById('gas-url-input').value = FORCED_GAS_URL;
+            localStorage.setItem('gas_url_dog', FORCED_GAS_URL);
+            showToast('Conexión forzada con Apps Script activa', 'fa-save');
             fetchDataFromSheet();
+        }
+
+        function copyFormUrl() {
+            const input = document.getElementById('input-form-url');
+            const urlToCopy = (input && input.value.trim()) ? input.value.trim() : formUrl;
+            copyToClipboard(urlToCopy, 'Enlace del formulario copiado al portapapeles');
         }
 
         function saveAdminLinks() {
@@ -1823,14 +2067,29 @@
 
         function copyGasCode() {
             const codeText = document.getElementById('gas-code-text').innerText;
-            const tempTextArea = document.createElement("textarea");
-            tempTextArea.value = codeText;
+            copyToClipboard(codeText, 'Código copiado al portapapeles');
+        }
+
+        function copyToClipboard(text, successMsg) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg, 'fa-copy');
+                }).catch(() => {
+                    fallbackCopy(text, successMsg);
+                });
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, successMsg) {
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
             document.body.appendChild(tempTextArea);
             tempTextArea.select();
-            document.execCommand("copy");
+            document.execCommand('copy');
             document.body.removeChild(tempTextArea);
-
-            showToast('Código copiado al portapapeles', 'fa-copy');
+            showToast(successMsg, 'fa-copy');
         }
 
         function exportToExcel() {
@@ -1861,25 +2120,186 @@
             showToast('Archivo Excel descargado con éxito', 'fa-file-excel');
         }
 
-        function exportToPDF() {
-            const element = document.getElementById('exportable-board');
-            
+        function chunkArray(arr, size) {
+            const chunks = [];
+            for (let i = 0; i < arr.length; i += size) {
+                chunks.push(arr.slice(i, i + size));
+            }
+            return chunks;
+        }
+
+        async function exportToPDF() {
+            const host = document.getElementById('pdf-report-render-host');
+            if (!host) return;
+
+            const positivos = currentReflections
+                .filter(r => r.positivo && r.positivo.trim() !== '')
+                .map(r => ({ text: r.positivo.trim(), timestamp: r.timestamp || 'Sin fecha' }));
+
+            const negativos = currentReflections
+                .filter(r => r.negativo && r.negativo.trim() !== '')
+                .map(r => ({ text: r.negativo.trim(), timestamp: r.timestamp || 'Sin fecha' }));
+
+            const proCount = positivos.length;
+            const conCount = negativos.length;
+            const total = proCount + conCount;
+            const proPct = total ? ((proCount / total) * 100).toFixed(1).replace('.', ',') : '0,0';
+            const conPct = total ? ((conCount / total) * 100).toFixed(1).replace('.', ',') : '0,0';
+            const fechaInforme = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            const proChunks = chunkArray(positivos.length ? positivos : [{ text: 'No se han registrado aspectos positivos todavía.', timestamp: '-' }], 8);
+            const conChunks = chunkArray(negativos.length ? negativos : [{ text: 'No se han registrado aspectos negativos todavía.', timestamp: '-' }], 8);
+
+            let html = `<div class="pdf-report-wrapper">`;
+
+            // 1. Portada profesional en tonos pasteles
+            html += `
+                <div class="pdf-page">
+                    <div class="pdf-cover">
+                        <div>
+                            <div class="pdf-cover-badge">INFORME EJECUTIVO · EDICIÓN 2026</div>
+                            <div class="pdf-cover-icon"><i class="fa-solid fa-dog"></i></div>
+                            <h1>DINÁMICA “A CARA DE PERRO”</h1>
+                            <p class="subtitle">Análisis de reflexiones sobre los pros y los contras del uso de la Inteligencia Artificial por parte del alumnado</p>
+                        </div>
+
+                        <div class="pdf-kpi-row">
+                            <div class="pdf-kpi-card total">
+                                <div class="pdf-kpi-value">${total}</div>
+                                <div class="pdf-kpi-label">Aportaciones Totales</div>
+                            </div>
+                            <div class="pdf-kpi-card pro">
+                                <div class="pdf-kpi-value">${proCount} (${proPct}%)</div>
+                                <div class="pdf-kpi-label">Aspectos Positivos</div>
+                            </div>
+                            <div class="pdf-kpi-card con">
+                                <div class="pdf-kpi-value">${conCount} (${conPct}%)</div>
+                                <div class="pdf-kpi-label">Aspectos Negativos</div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(255,255,255,0.8); border: 1.5px solid #fecdd3; border-radius: 16px; padding: 16px 24px; color: #881337; font-weight: 600;">
+                            Elaborado por El loco de la mochila · Fecha del informe: ${escapeHtml(fechaInforme)}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 2. Sección Balance General y Gráfico
+            html += `
+                <div class="pdf-page pdf-page-break">
+                    <div>
+                        <div class="pdf-section-header chart">
+                            <h2><i class="fa-solid fa-chart-pie"></i> Balance General de Reflexiones</h2>
+                            <span style="font-weight: 700; color: #5b21b6;">Total: ${total} respuestas</span>
+                        </div>
+                        <div class="pdf-chart-box">
+                            <div style="width: 440px; height: 360px;">
+                                <canvas id="pdfBalanceChartCanvas"></canvas>
+                            </div>
+                            <div class="pdf-chart-summary">
+                                <div class="pdf-summary-item" style="background: #d1fae5; color: #065f46; border: 1.5px solid #a7f3d0;">
+                                    Aspectos Positivos: ${proCount} (${proPct}%)
+                                </div>
+                                <div class="pdf-summary-item" style="background: #ffe4e6; color: #9f1239; border: 1.5px solid #fecdd3;">
+                                    Aspectos Negativos: ${conCount} (${conPct}%)
+                                </div>
+                                <p style="font-size: 0.92rem; color: #475569; line-height: 1.5;">
+                                    Este gráfico resume la proporción de aportaciones favorables y críticas recogidas en la pizarra digital.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pdf-page-footer">
+                        <span>Dinámica “A cara de perro” · IA en el aula</span>
+                        <span>Sección: Balance General</span>
+                    </div>
+                </div>
+            `;
+
+            // 3. Secciones de Aspectos Positivos (cada bloque en nueva página)
+            proChunks.forEach((chunk, idx) => {
+                html += `
+                    <div class="pdf-page pdf-page-break">
+                        <div>
+                            <div class="pdf-section-header pro">
+                                <h2><i class="fa-solid fa-thumbs-up"></i> Aspectos Positivos</h2>
+                                <span style="font-weight: 700; color: #065f46;">Parte ${idx + 1} de ${proChunks.length}</span>
+                            </div>
+                            <div class="pdf-cards-grid">
+                                ${chunk.map(item => `
+                                    <div class="pdf-note-card pro">
+                                        <div class="pdf-note-text">${escapeHtml(item.text)}</div>
+                                        <div class="pdf-note-meta"><i class="fa-regular fa-clock"></i> ${escapeHtml(String(item.timestamp))}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="pdf-page-footer">
+                            <span>Dinámica “A cara de perro” · IA en el aula</span>
+                            <span>Aspectos Positivos (${idx + 1}/${proChunks.length})</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 4. Secciones de Aspectos Negativos (cada bloque en nueva página)
+            conChunks.forEach((chunk, idx) => {
+                html += `
+                    <div class="pdf-page pdf-page-break">
+                        <div>
+                            <div class="pdf-section-header con">
+                                <h2><i class="fa-solid fa-thumbs-down"></i> Aspectos Negativos</h2>
+                                <span style="font-weight: 700; color: #9f1239;">Parte ${idx + 1} de ${conChunks.length}</span>
+                            </div>
+                            <div class="pdf-cards-grid">
+                                ${chunk.map(item => `
+                                    <div class="pdf-note-card con">
+                                        <div class="pdf-note-text">${escapeHtml(item.text)}</div>
+                                        <div class="pdf-note-meta"><i class="fa-regular fa-clock"></i> ${escapeHtml(String(item.timestamp))}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="pdf-page-footer">
+                            <span>Dinámica “A cara de perro” · IA en el aula</span>
+                            <span>Aspectos Negativos (${idx + 1}/${conChunks.length})</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+            host.innerHTML = html;
+
+            // Renderizar gráfico en el informe PDF
+            let pdfChart = null;
+            const pdfCanvas = document.getElementById('pdfBalanceChartCanvas');
+            if (pdfCanvas) {
+                pdfChart = new Chart(pdfCanvas, buildChartConfig(proCount, conCount, 14));
+            }
+
             const opt = {
-                margin:       10,
-                filename:     'Dinámica_A_Cara_de_Perro_Reflexiones.pdf',
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                margin: [6, 6, 6, 6],
+                filename: 'Informe_Dinamica_A_Cara_de_Perro_Reflexiones.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#fffafc' },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+                pagebreak: { mode: ['css', 'legacy'] }
             };
 
-            showToast('Generando documento PDF...', 'fa-file-pdf');
-            
-            html2pdf().set(opt).from(element).save().then(() => {
-                showToast('PDF descargado con éxito', 'fa-check');
-            }).catch(err => {
+            showToast('Generando informe PDF en tonos pasteles...', 'fa-file-pdf');
+
+            try {
+                await html2pdf().set(opt).from(host.firstElementChild).save();
+                showToast('Informe PDF descargado con éxito', 'fa-check');
+            } catch (err) {
                 console.error(err);
-                showToast('Error al generar PDF', 'fa-triangle-exclamation');
-            });
+                showToast('Error al generar el informe PDF', 'fa-triangle-exclamation');
+            } finally {
+                if (pdfChart) pdfChart.destroy();
+                host.innerHTML = '';
+            }
         }
 
         function escapeHtml(text) {
